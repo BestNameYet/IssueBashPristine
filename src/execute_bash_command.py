@@ -19,6 +19,11 @@ MAX_COMMENT_CHARS = int(GITHUB_COMMENT_MAX_CHARS * PUBLISH_THRESHOLD_RATIO)  # 5
 DEFAULT_SAVE_DIR = Path(".github/out")
 
 
+def unixseconds() -> int:
+    """Return current UTC epoch time in whole Unix seconds."""
+    return int(time.time())
+
+
 class QueueRenderer:
     """Collects tagged output lines into a FIFO queue for structured rendering."""
 
@@ -51,7 +56,7 @@ def write_full_payload_to_save_file(payload: dict, save_path: Path | None = None
         else:
             DEFAULT_SAVE_DIR.mkdir(parents=True, exist_ok=True)
             source_id = payload.get("sourceCommentID", "unknown")
-            ts = payload.get("datetime", int(time.time()))
+            ts = payload.get("datetime", unixseconds())
             save_path = DEFAULT_SAVE_DIR / f"comment_{source_id}_{ts}.json"
 
     save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,12 +89,10 @@ def fit_payload_to_budget(
     return fitted, saved_path
 
 
-def _drain_pipe(pipe, stream_name: str, renderer: QueueRenderer, mirror_stream) -> None:
+def _drain_pipe(pipe, stream_name: str, renderer: QueueRenderer) -> None:
     try:
         for line in pipe:
             renderer.push_stream_line(stream_name, line)
-            mirror_stream.write(line)
-            mirror_stream.flush()
     finally:
         pipe.close()
 
@@ -109,12 +112,12 @@ def execute_on_bash(command: str, renderer: QueueRenderer, timeout_sec: int = 30
 
     out_thread = threading.Thread(
         target=_drain_pipe,
-        args=(proc.stdout, "stdout", renderer, sys.stdout),
+        args=(proc.stdout, "stdout", renderer),
         daemon=True,
     )
     err_thread = threading.Thread(
         target=_drain_pipe,
-        args=(proc.stderr, "stderr", renderer, sys.stderr),
+        args=(proc.stderr, "stderr", renderer),
         daemon=True,
     )
 
@@ -165,7 +168,7 @@ def run_with_try_catch(command: str, source_comment_id: int) -> dict:
     payload = {
         "sourceCommentID": source_comment_id,
         "executed": {"$": command},
-        "datetime": int(time.time()),
+        "datetime": unixseconds(),
         "result": result_lines,
     }
 
