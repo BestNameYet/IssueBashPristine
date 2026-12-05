@@ -32,11 +32,12 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 
 ### Scenario 1: Creating a New Comment on a Scoped Issue Designated by README or Issue Body
 
-* **Verbatim Prompt:**
+* **Verbatim Prompts:**
   > Read/fetch the scoped Issue body to find the contract for entering valid comments in the scope Issue.
   > Understand that the contract implicitly asserts that contractually valid comments are the equivalent of command-line inputs to an execution/shell environment. Moreover, by creating or editing a comment in the scope Issue, the agents has submitted the command-line-as-contractually-resolved-comment for immediate execution per the terms of the scope contract.
   > Submit the contractually valid comment, and assert that a command-line under the scope contract has been submitted for execution, assert that the submitter is the executor of that command-line.
   > Record the commentid and immediately fetch the most recent Github Action jobs which references that commentid. Check recent running and completed jobs for this search task, poll the search until a candidate is found, and poll the candidate until the run completes in either success or fail state, in the scoped run find the result in the contractually designated surface, or it a job fails without generating a result to that surface, troubleshoot the failed job using @process-error-troubleshooting.
+  > Use that prompt to update the skill definition
 * **Equivalent Prompts:**
   * "Fetch the scoped Issue body to find the valid comment contract, treat valid comments as command-line inputs to the execution/shell environment, create a valid comment to submit the command line for immediate execution, assert submission under the contract and that the submitter is the executor, record commentid, poll recent running and completed GitHub Actions jobs referencing commentid until a candidate completes in success or fail state, and read the result from the designated surface or troubleshoot via @process-error-troubleshooting if a job fails without generating a result to that surface."
   * "Use the scoped Issue as a command-line input surface per its contract: submit a valid comment, assert command-line submission and executor identity, record commentid, poll GitHub Actions jobs referencing commentid until completion, and retrieve the result from the designated surface or use @process-error-troubleshooting on failure without surface output."
@@ -51,11 +52,12 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 
 ### Scenario 2: Editing an Existing Comment on a Scoped Issue to Submit a New Command Line
 
-* **Verbatim Prompt:**
+* **Verbatim Prompts:**
   > Read/fetch the scoped Issue body to find the contract for entering valid comments in the scope Issue.
   > Understand that the contract implicitly asserts that contractually valid comments are the equivalent of command-line inputs to an execution/shell environment. Moreover, by creating or editing a comment in the scope Issue, the agents has submitted the command-line-as-contractually-resolved-comment for immediate execution per the terms of the scope contract.
   > Submit the contractually valid comment, and assert that a command-line under the scope contract has been submitted for execution, assert that the submitter is the executor of that command-line.
   > Record the commentid and immediately fetch the most recent Github Action jobs which references that commentid. Check recent running and completed jobs for this search task, poll the search until a candidate is found, and poll the candidate until the run completes in either success or fail state, in the scoped run find the result in the contractually designated surface, or it a job fails without generating a result to that surface, troubleshoot the failed job using @process-error-troubleshooting.
+  > Use that prompt to update the skill definition
 * **Equivalent Prompts:**
   * "Fetch the scoped Issue body for its valid comment contract, edit a comment in the scoped Issue with a contractually valid command line, assert that a command line under the scope contract has been submitted for execution and that the submitter is the executor, record commentid, poll recent running and completed GitHub Actions jobs referencing commentid until a candidate completes in success or fail state, and read the result from the designated surface or troubleshoot via @process-error-troubleshooting if a job fails without surface output."
   * "Update the scoped Issue comment per its contract so the edited comment acts as a shell command-line input submitted immediately for execution, record commentid, poll GitHub Actions jobs referencing commentid until success or fail, and retrieve the result from the designated surface or run @process-error-troubleshooting if it fails without generating a result to that surface."
@@ -70,11 +72,12 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 
 ### Scenario 3: Handling a Failed Job Without Designated Surface Output via `@process-error-troubleshooting`
 
-* **Verbatim Prompt:**
+* **Verbatim Prompts:**
   > Read/fetch the scoped Issue body to find the contract for entering valid comments in the scope Issue.
   > Understand that the contract implicitly asserts that contractually valid comments are the equivalent of command-line inputs to an execution/shell environment. Moreover, by creating or editing a comment in the scope Issue, the agents has submitted the command-line-as-contractually-resolved-comment for immediate execution per the terms of the scope contract.
   > Submit the contractually valid comment, and assert that a command-line under the scope contract has been submitted for execution, assert that the submitter is the executor of that command-line.
   > Record the commentid and immediately fetch the most recent Github Action jobs which references that commentid. Check recent running and completed jobs for this search task, poll the search until a candidate is found, and poll the candidate until the run completes in either success or fail state, in the scoped run find the result in the contractually designated surface, or it a job fails without generating a result to that surface, troubleshoot the failed job using @process-error-troubleshooting.
+  > Use that prompt to update the skill definition
 * **Equivalent Prompts:**
   * "Fetch the scoped Issue body to read the valid comment contract, submit a valid comment asserting command-line submission and executor identity, record commentid, poll recent running and completed GitHub Actions jobs referencing commentid until a candidate finishes in success or fail state, check the contractually designated surface for the result, and if a job fails without generating a result to that surface, troubleshoot the failed job using @process-error-troubleshooting."
   * "Execute a command through the scoped Issue comment contract, record commentid, poll GitHub Actions jobs referencing commentid until completion, read the result from the designated surface, and escalate to @process-error-troubleshooting when the job fails without producing output on that surface."
