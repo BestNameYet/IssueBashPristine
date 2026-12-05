@@ -2,9 +2,6 @@
 
 This directory holds skill definitions for operating and extending the `BestNameYet/IssueBashPristine` GitHub Actions issue-comment command execution workflow.
 
-## Directory Layout
+## Layout
 
-* `SKILL.md`: Main skill instructions and workflow rules for `secrets.BASH_KEY` authentication, API GET/POST handling, and issue-comment execution.
-* `references/`: Reference documentation and workflow patterns.
-* `scripts/`: Helper scripts for polling and inspecting issue comments.
-* `assets/`: Static templates or configuration snippets.
+* `issuebash-bash-key/SKILL.md`: Skill definition for executing issue-comment bash commands, wiring `secrets.BASH_KEY` for authenticated API requests and repository operations, and polling issue responses.
