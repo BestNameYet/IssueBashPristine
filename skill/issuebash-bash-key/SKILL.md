@@ -5,7 +5,7 @@ description: Operate and update GitHub Actions issue-comment command execution w
 
 # issuebash-bash-key
 
-Author, update, and run GitHub Actions issue-comment command workflows and poll issue comments for runner results.
+Author, update, and run GitHub Actions issue-comment command execution workflows and poll issue comments for runner results.
 
 ## When to Use
 
@@ -20,11 +20,13 @@ Author, update, and run GitHub Actions issue-comment command workflows and poll 
 ## Steps
 
 1. Confirm the primary condition and at least one OR-branch before acting: (a) the task asks or instructs repurposing a GitHub repository issue comment as a text input surface, AND EITHER (b1) a `README.md` scoped to the repository, workspace, or child folder explicitly designates the scoped issue as a CLI or virtual terminal and designates creating and/or editing comments as the trigger to validate or execute the scoped comment body under a shell, terminal, or CLI contract, OR (b2) the issue body of the scoped issue, where the comment will be added, explicitly designates that issue as a CLI or virtual terminal and designates creating and/or editing comments as the trigger to validate or execute the scoped comment body under a shell, terminal, or CLI contract.
-2. Choose a skill directory and `SKILL.md` `name` matching `1` to `64` lowercase letters (`a-z`), numbers (`0-9`), and single hyphens (`-`) without leading, trailing, or consecutive hyphens.
-3. In workflow YAML, map required secrets (such as `secrets.BASH_KEY`) into step `env` (for example `BASH_KEY: ${{ secrets.BASH_KEY }}` and `GH_TOKEN: ${{ secrets.BASH_KEY || github.token }}`) so authenticated API `GET` and `POST` requests have credentials without embedding literal secret expressions inside issue comment bodies.
-4. Create or edit the scoped issue comment according to the `README.md` or issue body contract (such as a single-key JSON command payload `{"$": "<chained command>"}`), chaining multi-step shell commands with `&&` in Bash or `;` in PowerShell so failures surface clearly.
-5. Poll the issue comments endpoint until a new bot or runner response appears, capturing both inline output lines and any artifact path saved for large outputs.
-6. Keep `SKILL.md` concise and place detailed examples, schemas, or reference notes in `references/` or `scripts/` when needed.
+2. Read the scoped issue body to establish the comment contract (such as single-key JSON `{"$": "<command>"}`, authorized caller rules, and output/artifact rules). Treat contractually valid comments as command-line inputs to the execution/shell environment, so creating or editing a comment submits that command line for immediate execution under the contract and makes the submitter the executor of that command line.
+3. Choose a skill directory and `SKILL.md` `name` matching `1` to `64` lowercase letters (`a-z`), numbers (`0-9`), and single hyphens (`-`) without leading, trailing, or consecutive hyphens.
+4. In workflow YAML, map required secrets (such as `secrets.BASH_KEY`) into step `env` (for example `BASH_KEY: ${{ secrets.BASH_KEY }}` and `GH_TOKEN: ${{ secrets.BASH_KEY || github.token }}`) so authenticated API `GET` and `POST` requests have credentials without embedding literal secret expressions inside issue comment bodies.
+5. Submit the contractually valid comment on the scoped issue, assert that the command line has been submitted for execution under the contract and that the submitter is its executor, and record the resulting `comment_id`.
+6. Poll recent running and completed GitHub Actions workflow runs/jobs referencing that `comment_id` until a matching candidate run is found, then poll that run until it completes in `success` or `failure` state.
+7. Locate the result in the contractually designated surface (such as the reply issue comment or uploaded artifact when truncated). If a job fails without generating a result on that surface, follow `process-error-troubleshooting` (writing the procedure first and executing steps 1 through 5) to diagnose, fix, and verify execution.
+8. Keep `SKILL.md` concise and place detailed examples, schemas, or reference notes in `references/` or `scripts/` when needed.
 
 ## Gotchas
 
