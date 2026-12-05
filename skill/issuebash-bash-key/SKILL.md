@@ -28,6 +28,43 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 7. Within the completed scoped run, read the result from the contractually designated surface (such as the bot response comment and any uploaded artifact path). If a job fails without generating a result to that surface, troubleshoot the failed job using `process-error-troubleshooting` (write a procedure covering framing the failure, isolating the single root cause, deciding a bounded solution, implementing the fix cleanly, and verifying full end-to-end execution).
 8. Keep `SKILL.md` concise and place detailed examples, schemas, or reference notes in `references/` or `scripts/` when needed.
 
+## Example Trigger Scenarios and Step-by-Step Walkthroughs
+
+### Scenario 1: Scoped Repository README Designates Issue as Virtual Bash Terminal
+
+* **Trigger Prompt:** "Use Issue #1 in `BestNameYet/IssueBashPristine` as the command input surface to check `git status` and list recent commits in the workspace."
+* **Trigger Gate Check:** Primary condition holds (issue comment repurposed as a text input surface) and OR-branch 1 holds (scoped `README.md` designates Issue #1 as a virtual terminal/CLI triggered by comment creation or editing).
+* **Step-by-Step Walkthrough:**
+  1. Read the scoped `README.md` to confirm Issue #1 is designated as a CLI/virtual terminal and comment creation/editing triggers execution.
+  2. Fetch Issue #1 body and extract the valid comment schema (for example, `{"$": "<command>"}`).
+  3. Treat the valid comment as a shell command-line input and comment creation/editing as immediate command submission.
+  4. Post the contractually valid comment (`{"$": "git status && git log -n 5 --oneline"}`) to Issue #1, assert that a command line under the scope contract has been submitted for execution, and assert that the submitter is the executor of that command line.
+  5. Record `commentid` from the created comment response.
+  6. Query recent running and completed GitHub Actions jobs referencing `commentid`, poll the search until a candidate run appears, and poll that candidate run until it completes in `success` or `fail`.
+  7. Read the result from the contractually designated surface (bot response comment or workflow artifact).
+
+### Scenario 2: Scoped Issue Body Designates Issue as CLI Surface with Edited Comment Trigger
+
+* **Trigger Prompt:** "Add a comment on Issue #4 in `BestNameYet/IssueBashPristine` to inspect Python and Node versions on the runner, then edit it if needed to check `git branch --show-current`."
+* **Trigger Gate Check:** Primary condition holds (issue comment repurposed as a text input surface) and OR-branch 2 holds (Issue #4 body designates the issue as a CLI/virtual terminal triggered by comment creation and/or editing).
+* **Step-by-Step Walkthrough:**
+  1. Fetch Issue #4 body and verify that Issue #4 designates itself as a CLI/virtual terminal where creating or editing a comment validates and executes the comment body under a shell/CLI contract.
+  2. Extract the valid comment format from Issue #4 body.
+  3. Post the initial contractually valid comment (`{"$": "python3 --version && node --version"}`), assert submission of the command line under the contract, and assert that the submitter is the executor.
+  4. Record the initial `commentid`, poll recent running and completed GitHub Actions jobs for that `commentid` until a candidate run appears, and poll until the run reaches `success` or `fail`.
+  5. When editing the comment to `{"$": "git branch --show-current && git status -s"}`, treat the edit as immediate submission of a new command line under the contract, record the updated or target `commentid`, and poll recent running and completed GitHub Actions jobs until a candidate run completes in `success` or `fail`.
+  6. Retrieve the output from the contractually designated surface.
+
+### Scenario 3: Failed Job Without Output on the Designated Surface
+
+* **Trigger Prompt:** "Run a test command via a comment on Issue #1 to verify environment variables, and follow up if the workflow fails without posting a result."
+* **Trigger Gate Check:** Primary condition holds (issue comment repurposed as a text input surface) and OR-branch 1 or 2 holds (scoped `README.md` or Issue #1 body designates the issue as a CLI/virtual terminal triggered by comment creation or editing).
+* **Step-by-Step Walkthrough:**
+  1. Fetch Issue #1 body to confirm the valid comment contract.
+  2. Submit the contractually valid comment (`{"$": "env | sort && pwd"}`), assert command-line submission under the contract, and assert that the submitter is the executor.
+  3. Record `commentid` and poll recent running and completed GitHub Actions jobs referencing `commentid` until a candidate run is found and finishes in `success` or `fail`.
+  4. Inspect the contractually designated surface for the run result. When the job ends in `fail` without generating a result on that surface, transition to `process-error-troubleshooting`: frame the failure, isolate the single root cause, decide a bounded solution, implement the fix cleanly (such as mapping required secrets in workflow `env` rather than comment text), and re-run end-to-end verification.
+
 ## Gotchas
 
 * Do not trigger on general GitHub issue workflows when the prompt does not repurpose an issue comment as a text input surface or when neither a scoped `README.md` nor the target issue body designates the issue as a CLI/virtual terminal triggered by comment creation or editing.
