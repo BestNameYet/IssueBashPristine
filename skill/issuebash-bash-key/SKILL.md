@@ -26,7 +26,7 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 5. Submit the contractually valid comment (such as a single-key JSON command payload `{"$": "<chained command>"}`), chaining multi-step shell commands with `&&` in Bash or `;` in PowerShell so failures surface clearly. Assert that a command line under the scope contract has been submitted for execution and that the submitter is the executor of that command line.
 6. Record the `commentid` and immediately fetch the most recent GitHub Actions jobs referencing that `commentid`. Check recent running and completed jobs for this search task, poll the search until a candidate is found, and poll the candidate until the run completes in either `success` or `fail` state.
 7. Within the completed scoped run, read the result from the contractually designated surface (such as the bot response comment and any uploaded artifact path). If a job fails without generating a result to that surface, troubleshoot the failed job using `process-error-troubleshooting` (write a procedure covering framing the failure, isolating the single root cause, deciding a bounded solution, implementing the fix cleanly, and verifying full end-to-end execution).
-8. Keep `SKILL.md` concise and place detailed examples, schemas, or reference notes in `references/` or `scripts/` when needed.
+8. Keep `SKILL.md` concise and place detailed examples, schemas, or reference notes in `references/` or `scripts/` when needed (see `references/utterance-mapping.md` for the full 60-utterance array, category assignments, and CLI mapping reasoning).
 
 ## Scenarios
 
