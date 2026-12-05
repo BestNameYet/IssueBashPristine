@@ -30,11 +30,13 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 
 ## Scenarios
 
+Note: All listed prompts are simplified examples of prompts that exist in the same space—plain, non-embodied software or workflow utterances that map onto the contract without repeating contract boilerplate or embedding raw command syntax.
+
 ### Scenario 1: Creating a New Comment on a Scoped Issue to Run a Command
 
 * **Trigger Heuristic:**
-  * The utterance requests running or executing a non-embodied software, environment, or workflow task where the active scope has a `README.md` or issue body designating a GitHub issue as a CLI/virtual terminal triggered by comment creation or editing, and the user submits a concise operational utterance rather than restating the contract or embedding machine JSON payloads.
-* **Verbatim Prompts:**
+  * The utterance requests running or executing a non-embodied software, environment, or workflow task where the active scope has a `README.md` or issue body designating a GitHub issue as a CLI/virtual terminal triggered by comment creation or editing, and the user submits a concise operational utterance (or simplified variant in that space) rather than restating the contract or embedding machine JSON payloads.
+* **Simplified Verbatim Prompts (Same Prompt Space):**
   > Deploy `hbbs`, `hbbr`, and `gohttpserver` on Ubuntu WSL2 and verify the stack.
   > Set up facial embedding matching in GitHub Actions with `onnxruntime` and `numpy`.
 * **Equivalent Prompts:**
@@ -51,8 +53,8 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 ### Scenario 2: Editing a Scoped Issue Comment to Execute a Follow-Up Task
 
 * **Trigger Heuristic:**
-  * The utterance asks to update, route, configure, or set up a software or workflow change within an active issue-comment CLI scope where comment creation or editing triggers execution under a `README.md` or issue-body contract, and the user speaks a plain operational directive without repeating contract rules.
-* **Verbatim Prompts:**
+  * The utterance asks to update, route, configure, or set up a software or workflow change within an active issue-comment CLI scope where comment creation or editing triggers execution under a `README.md` or issue-body contract, and the user speaks a plain operational directive (a simplified example in that space) without repeating contract rules.
+* **Simplified Verbatim Prompts (Same Prompt Space):**
   > Route the tunnel traffic through `vpc-tunnel.internal` on port 8765 instead of the public subdomain.
   > Create a new workspace in `local-machine` for the Windows-native server with context artifacts turned on.
 * **Equivalent Prompts:**
@@ -70,7 +72,7 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 
 * **Trigger Heuristic:**
   * The utterance requests running or setting up a non-embodied workflow or environment task under an active issue-comment CLI contract (`README.md` or issue body), and the resulting GitHub Actions job fails without generating output on the contractually designated surface, requiring escalation to `@process-error-troubleshooting`.
-* **Verbatim Prompts:**
+* **Simplified Verbatim Prompts (Same Prompt Space):**
   > Run lightweight quantized models on the Windows host and route heavy coding to external APIs.
   > Assemble `ENGINEERING_STANDARDS.md` from the Python style guide, code review guide, and error codes.
 * **Equivalent Prompts:**
