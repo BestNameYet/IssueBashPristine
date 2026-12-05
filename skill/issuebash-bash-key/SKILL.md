@@ -28,42 +28,52 @@ Read the scoped issue contract, submit a contractually valid comment as a comman
 7. Within the completed scoped run, read the result from the contractually designated surface (such as the bot response comment and any uploaded artifact path). If a job fails without generating a result to that surface, troubleshoot the failed job using `process-error-troubleshooting` (write a procedure covering framing the failure, isolating the single root cause, deciding a bounded solution, implementing the fix cleanly, and verifying full end-to-end execution).
 8. Keep `SKILL.md` concise and place detailed examples, schemas, or reference notes in `references/` or `scripts/` when needed.
 
-## Example Trigger Scenarios and Step-by-Step Walkthroughs
+## Examples
 
-### Scenario 1: Scoped Repository README Designates Issue as Virtual Bash Terminal
+### Example 1: Trigger Prompt for Issue-Comment Command Execution
 
-* **Trigger Prompt:** "Use Issue #1 in `BestNameYet/IssueBashPristine` as the command input surface to check `git status` and list recent commits in the workspace."
-* **Trigger Gate Check:** Primary condition holds (issue comment repurposed as a text input surface) and OR-branch 1 holds (scoped `README.md` designates Issue #1 as a virtual terminal/CLI triggered by comment creation or editing).
-* **Step-by-Step Walkthrough:**
-  1. Read the scoped `README.md` to confirm Issue #1 is designated as a CLI/virtual terminal and comment creation/editing triggers execution.
-  2. Fetch Issue #1 body and extract the valid comment schema (for example, `{"$": "<command>"}`).
-  3. Treat the valid comment as a shell command-line input and comment creation/editing as immediate command submission.
-  4. Post the contractually valid comment (`{"$": "git status && git log -n 5 --oneline"}`) to Issue #1, assert that a command line under the scope contract has been submitted for execution, and assert that the submitter is the executor of that command line.
-  5. Record `commentid` from the created comment response.
-  6. Query recent running and completed GitHub Actions jobs referencing `commentid`, poll the search until a candidate run appears, and poll that candidate run until it completes in `success` or `fail`.
-  7. Read the result from the contractually designated surface (bot response comment or workflow artifact).
+* **User Prompt:**
+  > Read/fetch the scoped Issue body to find the contract for entering valid comments in the scope Issue.
+  > Understand that the contract implicitly asserts that contractually valid comments are the equivalent of command-line inputs to an execution/shell environment. Moreover, by creating or editing a comment in the scope Issue, the agents has submitted the command-line-as-contractually-resolved-comment for immediate execution per the terms of the scope contract.
+  > Submit the contractually valid comment, and assert that a command-line under the scope contract has been submitted for execution, assert that the submitter is the executor of that command-line.
+  > Record the commentid and immediately fetch the most recent Github Action jobs which references that commentid. Check recent running and completed jobs for this search task, poll the search until a candidate is found, and poll the candidate until the run completes in either success or fail state, in the scoped run find the result in the contractually designated surface, or it a job fails without generating a result to that surface, troubleshoot the failed job using @process-error-troubleshooting.
 
-### Scenario 2: Scoped Issue Body Designates Issue as CLI Surface with Edited Comment Trigger
+* **Step-by-Step Walkthrough of Agent Actions:**
+  1. Read/fetch the scoped issue body to extract the contract for entering valid comments in the scoped issue.
+  2. Interpret contractually valid comments as command-line inputs to the execution/shell environment, and interpret creating or editing a comment in the scoped issue as submitting the contractually resolved command line for immediate execution under the contract.
+  3. Submit the contractually valid comment, assert that a command line under the scope contract has been submitted for execution, and assert that the submitter is the executor of that command line.
+  4. Record the `commentid` from the submitted comment.
+  5. Immediately fetch the most recent GitHub Actions jobs referencing that `commentid`, checking recent running and completed jobs for the search task.
+  6. Poll the search until a candidate job/run referencing `commentid` is found, then poll that candidate until the run completes in either `success` or `fail` state.
+  7. In the completed scoped run, read the result from the contractually designated surface; if the job fails without generating a result to that surface, troubleshoot the failed job using `@process-error-troubleshooting`.
 
-* **Trigger Prompt:** "Add a comment on Issue #4 in `BestNameYet/IssueBashPristine` to inspect Python and Node versions on the runner, then edit it if needed to check `git branch --show-current`."
-* **Trigger Gate Check:** Primary condition holds (issue comment repurposed as a text input surface) and OR-branch 2 holds (Issue #4 body designates the issue as a CLI/virtual terminal triggered by comment creation and/or editing).
-* **Step-by-Step Walkthrough:**
-  1. Fetch Issue #4 body and verify that Issue #4 designates itself as a CLI/virtual terminal where creating or editing a comment validates and executes the comment body under a shell/CLI contract.
-  2. Extract the valid comment format from Issue #4 body.
-  3. Post the initial contractually valid comment (`{"$": "python3 --version && node --version"}`), assert submission of the command line under the contract, and assert that the submitter is the executor.
-  4. Record the initial `commentid`, poll recent running and completed GitHub Actions jobs for that `commentid` until a candidate run appears, and poll until the run reaches `success` or `fail`.
-  5. When editing the comment to `{"$": "git branch --show-current && git status -s"}`, treat the edit as immediate submission of a new command line under the contract, record the updated or target `commentid`, and poll recent running and completed GitHub Actions jobs until a candidate run completes in `success` or `fail`.
-  6. Retrieve the output from the contractually designated surface.
+### Example 2: Trigger Prompt Using a Scoped README Contract for Comment Creation
 
-### Scenario 3: Failed Job Without Output on the Designated Surface
+* **User Prompt:**
+  > Using the scoped README and Issue #1 contract, enter a valid comment in Issue #1 to check the current working directory and repository files, record the commentid, poll GitHub Actions jobs referencing that commentid until completion, and retrieve the result from the designated surface (or troubleshoot via @process-error-troubleshooting if it fails without surface output).
 
-* **Trigger Prompt:** "Run a test command via a comment on Issue #1 to verify environment variables, and follow up if the workflow fails without posting a result."
-* **Trigger Gate Check:** Primary condition holds (issue comment repurposed as a text input surface) and OR-branch 1 or 2 holds (scoped `README.md` or Issue #1 body designates the issue as a CLI/virtual terminal triggered by comment creation or editing).
-* **Step-by-Step Walkthrough:**
-  1. Fetch Issue #1 body to confirm the valid comment contract.
-  2. Submit the contractually valid comment (`{"$": "env | sort && pwd"}`), assert command-line submission under the contract, and assert that the submitter is the executor.
-  3. Record `commentid` and poll recent running and completed GitHub Actions jobs referencing `commentid` until a candidate run is found and finishes in `success` or `fail`.
-  4. Inspect the contractually designated surface for the run result. When the job ends in `fail` without generating a result on that surface, transition to `process-error-troubleshooting`: frame the failure, isolate the single root cause, decide a bounded solution, implement the fix cleanly (such as mapping required secrets in workflow `env` rather than comment text), and re-run end-to-end verification.
+* **Step-by-Step Walkthrough of Agent Actions:**
+  1. Read/fetch the scoped issue body (and scoped `README.md`) to find the contract for entering valid comments in the scoped issue.
+  2. Treat contractually valid comments as command-line inputs to the execution/shell environment and comment creation/editing as immediate command-line submission under the contract.
+  3. Submit the contractually valid comment, assert that a command line under the scope contract has been submitted for execution, and assert that the submitter is the executor of that command line.
+  4. Record the `commentid` from the submitted comment.
+  5. Immediately fetch recent running and completed GitHub Actions jobs referencing that `commentid`.
+  6. Poll the search until a candidate is found, then poll the candidate until the run completes in either `success` or `fail` state.
+  7. Read the result from the contractually designated surface in the completed run, or run `@process-error-troubleshooting` if the job fails without generating a result to that surface.
+
+### Example 3: Trigger Prompt Editing an Existing Comment as Command Input with Failure Escalation
+
+* **User Prompt:**
+  > Edit the comment on the scoped Issue with a contractually valid command payload, assert submission and executor identity, record the commentid, poll recent running and completed GitHub Actions jobs referencing that commentid until the run completes in success or fail state, read the result from the contractually designated surface, and use @process-error-troubleshooting if the job fails without generating a result to that surface.
+
+* **Step-by-Step Walkthrough of Agent Actions:**
+  1. Read/fetch the scoped issue body to find the contract for entering valid comments in the scoped issue.
+  2. Treat contractually valid comments as command-line inputs to the execution/shell environment and editing the comment in the scoped issue as submitting the contractually resolved command line for immediate execution under the contract.
+  3. Submit (by editing) the contractually valid comment, assert that a command line under the scope contract has been submitted for execution, and assert that the submitter is the executor of that command line.
+  4. Record the `commentid` of the comment.
+  5. Immediately fetch the most recent GitHub Actions jobs referencing that `commentid`, checking recent running and completed jobs.
+  6. Poll the search until a candidate is found, then poll the candidate until the run completes in either `success` or `fail` state.
+  7. Read the result from the contractually designated surface in the completed scoped run, or troubleshoot the failed job using `@process-error-troubleshooting` if it fails without generating a result to that surface.
 
 ## Gotchas
 
