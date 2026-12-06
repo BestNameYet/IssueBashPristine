@@ -1,9 +1,9 @@
 ---
-name: issuebash-bash-key
+name: github-issues-command-line-execute
 description: Run commands on a scoped GitHub issue designated by its README or body as a CLI or virtual terminal (such as Issue #1 in BestNameYet/IssueBashPristine) triggered by comment creation or editing, using `gh` and single-key `{"$": "..."}` JSON payloads.
 ---
 
-# IssueBash Bash Key
+# GitHub Issues Command Line Execute
 
 Use this skill when an issue in a repository is designated by its `README.md` or issue body as a CLI or virtual terminal triggered by creating or editing a comment, and the user asks to run a command or execute work via that issue.
 
