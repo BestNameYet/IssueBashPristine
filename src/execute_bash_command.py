@@ -28,6 +28,7 @@ def resolve_gh_token() -> str:
     """Resolve and explicitly set GH_TOKEN from available environment sources."""
     token = (
         os.environ.get("GH_TOKEN", "").strip()
+        or os.environ.get("LOCAL_BASH_KEY", "").strip()
         or os.environ.get("BASH_KEY", "").strip()
         or os.environ.get("GITHUB_TOKEN", "").strip()
     )
