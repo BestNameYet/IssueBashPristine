@@ -12,7 +12,7 @@ jobs:
       github.event.comment.user.login == github.repository_owner
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.BASH_KEY }}
+      GH_TOKEN: ${{ secrets.LOCAL_BASH_KEY }}
     permissions:
       issues: write
       contents: read
@@ -51,7 +51,7 @@ jobs:
       - name: Execute bash command via harness
         id: execute
         env:
-          GH_TOKEN: ${{ secrets.BASH_KEY }}
+          GH_TOKEN: ${{ secrets.LOCAL_BASH_KEY }}
           SOURCE_COMMENT_ID: ${{ github.event.comment.id }}
           EXECUTED_COMMAND: ${{ github.event.comment.body }}
         run: |
@@ -93,7 +93,7 @@ jobs:
       - name: Post response comment to Issue #1
         if: always()
         env:
-          GH_TOKEN: ${{ secrets.BASH_KEY }}
+          GH_TOKEN: ${{ secrets.LOCAL_BASH_KEY }}
         run: |
           test -s /tmp/execution_payload.json
           gh issue comment 1 --repo "${{ github.repository }}" --body-file /tmp/execution_payload.json
