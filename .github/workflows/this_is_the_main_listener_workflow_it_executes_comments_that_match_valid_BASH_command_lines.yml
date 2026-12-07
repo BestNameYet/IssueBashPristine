@@ -1,87 +1,31 @@
-name: Issue 1 Comment Listener
-
-on:
-  issue_comment:
-    types: [created]
-
-env:
-  GH_TOKEN: ${{ secrets.BASH_KEY }}
-
 jobs:
   handle-comment:
     if: >-
       github.event.issue.number == 1 &&
-      !github.event.issue.pull_request &&
-      github.event.comment.author_association == 'OWNER' &&
+      github.event.issue.pull_request == null &&
       github.event.comment.user.login == github.repository_owner
     runs-on: ubuntu-latest
-
+    env:
+      GH_TOKEN: ${{ secrets.BASH_KEY }}
     permissions:
       issues: write
       contents: read
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inspect comment metadata
-        env:
-          COMMENT_ID: ${{ github.event.comment.id }}
-          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
-        run: |
-          echo "Triggered by comment ID: $COMMENT_ID"
-          echo "Author: $COMMENT_AUTHOR"
-          echo "Body:"
-          echo "$COMMENT_BODY"
-
-      - name: Validate comment JSON payload
-        id: validate_payload
-        env:
-          COMMENT_BODY: ${{ github.event.comment.body }}
-        run: python3 src/validate_issue_comment.py
-
-      - name: Acknowledge comment receipt
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMENT_ID: ${{ github.event.comment.id }}
-        run: |
-          gh api \
-            --method POST \
-            -H "Accept: application/vnd.github+json" \
-            /repos/${{ github.repository }}/issues/comments/$COMMENT_ID/reactions \
-            -f content='eyes'
-
-      - name: Execute validated command on bash
-        id: run_bash
-        env:
-          BASH_KEY: ${{ secrets.BASH_KEY }}
-          SOURCE_COMMENT_ID: ${{ github.event.comment.id }}
-          EXECUTED_COMMAND: ${{ steps.validate_payload.outputs.command }}
-        run: |
-          PAYLOAD="$(python3 src/execute_bash_command.py)"
-          {
-            echo "payload<<EOF_RESULT_PAYLOAD"
-            echo "$PAYLOAD"
-            echo "EOF_RESULT_PAYLOAD"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Post truncated or full result comment to Issue 1
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_NUMBER: "1"
-          RESULT_PAYLOAD: ${{ steps.run_bash.outputs.payload }}
-        run: |
-          gh api \
-            --method POST \
-            -H "Accept: application/vnd.github+json" \
-            "/repos/${{ github.repository }}/issues/${ISSUE_NUMBER}/comments" \
-            -f "body=${RESULT_PAYLOAD}"
-
-      - name: Upload full output artifact when truncated
-        if: steps.run_bash.outputs.saved_file != ''
-        uses: actions/upload-artifact@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          name: issue-1-command-output-${{ github.event.comment.id }}
-          path: ${{ steps.run_bash.outputs.saved_file }}
-          if-no-files-found: error
+          python-version: "3.12"
+
+      - name: Execute bash command via harness
+        id: execute
+        env:
+          GH_TOKEN: ${{ secrets.BASH_KEY }}
+          SOURCE_COMMENT_ID: ${{ github.event.comment.id }}
+          EXECUTED_COMMAND: ${{ github.event.comment.body }}
+        run: |
+          CMD="$(python3 -c 'import json, os; print(json.loads(os.environ["EXECUTED_COMMAND"])["$"])')"
+          export EXECUTED_COMMAND="$CMD"
+          python3 src/execute_bash_command.py > /tmp/execution_payload.json
