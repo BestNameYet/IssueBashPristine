@@ -93,7 +93,7 @@ jobs:
       - name: Post response comment to Issue #1
         if: always()
         env:
-          GH_TOKEN: ${{ secrets.LOCAL_BASH_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           test -s /tmp/execution_payload.json
           gh issue comment 1 --repo "${{ github.repository }}" --body-file /tmp/execution_payload.json
