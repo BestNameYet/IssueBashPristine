@@ -1,3 +1,9 @@
+name: Issue 1 Comment Listener
+
+on:
+  issue_comment:
+    types: [created]
+
 jobs:
   handle-comment:
     if: >-
@@ -19,6 +25,29 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate issue comment payload
+        id: validate
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+
+          raw = os.environ.get("COMMENT_BODY", "")
+          try:
+              data = json.loads(raw, strict=False)
+          except Exception as exc:
+              print(f"Invalid JSON: {exc}", file=sys.stderr)
+              sys.exit(1)
+
+          if not isinstance(data, dict) or list(data.keys()) != ["$"] or not isinstance(data["$"], str):
+              print('Payload must be a JSON object with single string key "$".', file=sys.stderr)
+              sys.exit(1)
+
+          with open("/tmp/executed_command.txt", "w", encoding="utf-8") as fh:
+              fh.write(data["$"])
+          PY
+
       - name: Execute bash command via harness
         id: execute
         env:
@@ -26,6 +55,45 @@ jobs:
           SOURCE_COMMENT_ID: ${{ github.event.comment.id }}
           EXECUTED_COMMAND: ${{ github.event.comment.body }}
         run: |
-          CMD="$(python3 -c 'import json, os; print(json.loads(os.environ["EXECUTED_COMMAND"])["$"])')"
-          export EXECUTED_COMMAND="$CMD"
-          python3 src/execute_bash_command.py > /tmp/execution_payload.json
+          python3 - <<'PY' > /tmp/execution_payload.json
+          import json, os, subprocess, sys
+
+          raw_cmd = os.environ.get("EXECUTED_COMMAND", "")
+          data = json.loads(raw_cmd, strict=False)
+          cmd_str = data["$"]
+
+          env = dict(os.environ)
+          env["EXECUTED_COMMAND"] = cmd_str
+          token = (env.get("GH_TOKEN") or env.get("GITHUB_TOKEN") or "").strip()
+          if token:
+              env["GH_TOKEN"] = token
+
+          proc = subprocess.run(
+              ["python3", "src/execute_bash_command.py"],
+              env=env,
+              capture_output=True,
+              text=True,
+          )
+          if proc.stdout.strip():
+              print(proc.stdout.strip())
+          else:
+              payload = {
+                  "sourceCommentID": int(os.environ["SOURCE_COMMENT_ID"]),
+                  "executed": {"$": cmd_str},
+                  "datetime": 0,
+                  "result": [
+                      f"ERROR: harness exited with code {proc.returncode}",
+                      *[f"STDERR: {line}" for line in proc.stderr.splitlines()],
+                  ],
+              }
+              print(json.dumps(payload, ensure_ascii=False))
+          sys.exit(proc.returncode)
+          PY
+
+      - name: Post response comment to Issue #1
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.BASH_KEY }}
+        run: |
+          test -s /tmp/execution_payload.json
+          gh issue comment 1 --repo "${{ github.repository }}" --body-file /tmp/execution_payload.json
