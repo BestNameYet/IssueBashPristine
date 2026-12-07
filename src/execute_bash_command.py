@@ -24,6 +24,29 @@ def unixseconds() -> int:
     return int(time.time())
 
 
+def resolve_gh_token() -> str:
+    """Resolve and explicitly set GH_TOKEN from available environment sources."""
+    token = (
+        os.environ.get("GH_TOKEN", "").strip()
+        or os.environ.get("BASH_KEY", "").strip()
+        or os.environ.get("GITHUB_TOKEN", "").strip()
+    )
+    if token:
+        os.environ["GH_TOKEN"] = token
+    return token
+
+
+def build_subprocess_env(gh_token: str | None = None) -> dict[str, str]:
+    """Build an explicit environment mapping for child bash/script processes."""
+    env = dict(os.environ)
+    resolved_token = gh_token if gh_token is not None else resolve_gh_token()
+    if resolved_token:
+        env["GH_TOKEN"] = resolved_token
+    elif "GH_TOKEN" in env and not env["GH_TOKEN"].strip():
+        env.pop("GH_TOKEN", None)
+    return env
+
+
 class QueueRenderer:
     """Collects tagged output lines into a FIFO queue for structured rendering."""
 
@@ -97,10 +120,17 @@ def _drain_pipe(pipe, stream_name: str, renderer: QueueRenderer) -> None:
         pipe.close()
 
 
-def execute_on_bash(command: str, renderer: QueueRenderer, timeout_sec: int = 300) -> int:
-    """Run command via bash with separate stdout and stderr streams."""
+def execute_on_bash(
+    command: str,
+    renderer: QueueRenderer,
+    timeout_sec: int = 300,
+    child_env: dict[str, str] | None = None,
+) -> int:
+    """Run command via bash with separate stdout and stderr streams and explicit env."""
+    env = child_env if child_env is not None else build_subprocess_env()
     proc = subprocess.Popen(
         ["bash", "-c", command],
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -141,9 +171,11 @@ def run_with_try_catch(command: str, source_comment_id: int) -> dict:
     """Execute command in try/except, demarcating stdout/stderr and saving on overflow."""
     renderer = QueueRenderer()
     success = False
+    gh_token = resolve_gh_token()
+    child_env = build_subprocess_env(gh_token=gh_token)
 
     try:
-        exit_code = execute_on_bash(command, renderer)
+        exit_code = execute_on_bash(command, renderer, child_env=child_env)
         if exit_code == 0:
             success = True
         else:
@@ -187,6 +219,7 @@ def run_with_try_catch(command: str, source_comment_id: int) -> dict:
 def main() -> int:
     source_comment_id = int(os.environ["SOURCE_COMMENT_ID"])
     command = os.environ["EXECUTED_COMMAND"]
+    resolve_gh_token()
 
     payload = run_with_try_catch(command, source_comment_id)
     print(json.dumps(payload, ensure_ascii=False))
