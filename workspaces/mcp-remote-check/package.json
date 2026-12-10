@@ -1,0 +1,16 @@
+{
+  "name": "mcp-remote-check",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node runner script for Issue #1 to construct target URLs and call MCP endpoints.",
+  "main": "call_mcp.js",
+  "scripts": {
+    "call-mcp": "node call_mcp.js",
+    "health": "node call_mcp.js --path /health --method GET",
+    "ping": "node call_mcp.js --path /ping --method GET",
+    "root": "node call_mcp.js --path / --method GET"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
